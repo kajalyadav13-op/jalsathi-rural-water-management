@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="JalSathi Logo">
+  <defs>
+    <linearGradient id="dropGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0288D1"/>
+      <stop offset="100%" stop-color="#1565C0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="#E3F2FD" stroke="#1565C0" stroke-width="2.5"/>
+  <path d="M32 10 C32 10 16 28 16 39 C16 47.8 23.2 54 32 54 C40.8 54 48 47.8 48 39 C48 28 32 10 32 10 Z" fill="url(#dropGrad)"/>
+  <path d="M23 39 C23 43.5 26.5 47 31 47 C27.5 45 26 41.5 26 36.5 C26 34 27 31.5 28 29.5 C25 32.5 23 36 23 39 Z" fill="#FFFFFF" opacity="0.45"/>
+  <path d="M34 38 C39 34 45 34 49 37 C46 42 40 44 34 42 Z" fill="#2E7D32" stroke="#FFFFFF" stroke-width="1.5"/>
+</svg>

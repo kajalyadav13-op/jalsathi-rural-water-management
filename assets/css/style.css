@@ -1,0 +1,355 @@
+:root {
+    --js-primary: #1565C0;
+    --js-primary-dark: #0D47A1;
+    --js-secondary: #2E7D32;
+    --js-secondary-dark: #1B5E20;
+    --js-sky: #0288D1;
+    --js-sky-soft: #E3F2FD;
+    --js-bg: #F4F7FA;
+    --js-text: #1E293B;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: var(--js-text);
+    background-color: var(--js-bg);
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6, .brand-wordmark {
+    font-family: 'Poppins', 'Inter', sans-serif;
+}
+
+.bg-light-canvas {
+    background-color: var(--js-bg);
+}
+
+.top-utility-bar {
+    background-color: var(--js-primary-dark);
+    position: relative;
+    z-index: 1040;
+}
+
+.text-primary-blue {
+    color: var(--js-primary) !important;
+}
+
+.text-secondary-green {
+    color: var(--js-secondary) !important;
+}
+
+.bg-primary-blue {
+    background-color: var(--js-primary) !important;
+    color: #fff;
+}
+
+.btn-primary-blue {
+    background-color: var(--js-primary);
+    border-color: var(--js-primary);
+    color: #fff;
+    font-weight: 500;
+}
+
+.btn-primary-blue:hover, .btn-primary-blue:focus {
+    background-color: var(--js-primary-dark);
+    border-color: var(--js-primary-dark);
+    color: #fff;
+}
+
+.btn-outline-primary-blue {
+    border-color: var(--js-primary);
+    color: var(--js-primary);
+    font-weight: 500;
+}
+
+.btn-outline-primary-blue:hover {
+    background-color: var(--js-primary);
+    color: #fff;
+}
+
+.btn-secondary-green {
+    background-color: var(--js-secondary);
+    border-color: var(--js-secondary);
+    color: #fff;
+    font-weight: 500;
+}
+
+.btn-secondary-green:hover, .btn-secondary-green:focus {
+    background-color: var(--js-secondary-dark);
+    border-color: var(--js-secondary-dark);
+    color: #fff;
+}
+
+.shadow-xs {
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.card-modern {
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card-modern-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(21, 101, 192, 0.09);
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #FFFFFF 0%, #EBF5FF 100%);
+    border-bottom: 1px solid #DCE7F5;
+}
+
+.stat-card {
+    border-left: 4px solid var(--js-primary);
+    border-radius: 12px;
+    background: #fff;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.stat-card.stat-green {
+    border-left-color: var(--js-secondary);
+}
+
+.stat-card.stat-sky {
+    border-left-color: var(--js-sky);
+}
+
+.stat-card.stat-amber {
+    border-left-color: #ED6C02;
+}
+
+.feature-icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background-color: var(--js-sky-soft);
+    color: var(--js-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.feature-icon-box.green {
+    background-color: #E8F5E9;
+    color: var(--js-secondary);
+}
+
+.notification-dropdown {
+    width: 320px;
+    max-width: 92vw;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.xsmall {
+    font-size: 0.78rem;
+}
+
+/* Complaint Tracking Timeline */
+.tracking-steps {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin: 1.5rem 0;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.tracking-step {
+    flex: 1 1 110px;
+    text-align: center;
+    position: relative;
+    padding: 0.75rem 0.5rem;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+}
+
+.tracking-step.completed {
+    background: #E8F5E9;
+    border-color: #81C784;
+    color: #1B5E20;
+}
+
+.tracking-step.current {
+    background: #E3F2FD;
+    border-color: var(--js-primary);
+    color: var(--js-primary-dark);
+    font-weight: 600;
+}
+
+.tracking-step.rejected {
+    background: #FFEBEE;
+    border-color: #E57373;
+    color: #B71C1C;
+}
+
+.tracking-step-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.4rem;
+    background: #CBD5E1;
+    color: #fff;
+}
+
+.tracking-step.completed .tracking-step-icon {
+    background: var(--js-secondary);
+}
+
+.tracking-step.current .tracking-step-icon {
+    background: var(--js-primary);
+}
+
+.tracking-step.rejected .tracking-step-icon {
+    background: #D32F2F;
+}
+
+.leaflet-map-box {
+    height: 420px;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid #CBD5E1;
+    z-index: 1;
+}
+
+.footer-links li {
+    margin-bottom: 0.45rem;
+}
+
+.footer-links a {
+    color: #CBD5E1;
+    text-decoration: none;
+}
+
+.footer-links a:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+.text-light-muted {
+    color: #CBD5E1;
+}
+
+.table-modern th {
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #475569;
+    background-color: #F8FAFC;
+}
+
+.demo-badge {
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+}
+
+/* ============================================================================
+   Dark & Light Theme Support
+   ============================================================================ */
+[data-bs-theme="dark"] {
+    --js-bg: #0F172A;
+    --js-text: #E2E8F0;
+}
+
+[data-bs-theme="dark"] body,
+[data-bs-theme="dark"] .bg-light-canvas {
+    background-color: #0F172A !important;
+    color: #E2E8F0;
+}
+
+[data-bs-theme="dark"] .bg-white {
+    background-color: #1E293B !important;
+    color: #E2E8F0;
+}
+
+[data-bs-theme="dark"] .bg-light {
+    background-color: #273549 !important;
+    color: #E2E8F0 !important;
+}
+
+[data-bs-theme="dark"] .text-dark {
+    color: #F8FAFC !important;
+}
+
+[data-bs-theme="dark"] .text-secondary,
+[data-bs-theme="dark"] .text-muted {
+    color: #94A3B8 !important;
+}
+
+[data-bs-theme="dark"] .hero-section {
+    background: linear-gradient(135deg, #0F172A 0%, #172554 100%);
+    border-bottom-color: #334155;
+}
+
+[data-bs-theme="dark"] .card-modern,
+[data-bs-theme="dark"] .stat-card {
+    background-color: #1E293B;
+    border-color: #334155;
+    color: #E2E8F0;
+}
+
+[data-bs-theme="dark"] .table-modern th {
+    background-color: #0F172A;
+    color: #CBD5E1;
+}
+
+[data-bs-theme="dark"] .tracking-step {
+    background: #0F172A;
+    border-color: #334155;
+    color: #CBD5E1;
+}
+
+[data-bs-theme="dark"] .tracking-step.completed {
+    background: #14532D;
+    border-color: #2E7D32;
+    color: #DCFCE7;
+}
+
+[data-bs-theme="dark"] .tracking-step.current {
+    background: #1E3A8A;
+    border-color: #3B82F6;
+    color: #DBEAFE;
+}
+
+[data-bs-theme="dark"] .tracking-step.rejected {
+    background: #7F1D1D;
+    border-color: #DC2626;
+    color: #FEE2E2;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary-blue {
+    color: #60A5FA;
+    border-color: #60A5FA;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary-blue:hover {
+    background-color: #1565C0;
+    border-color: #1565C0;
+    color: #FFFFFF;
+}
+
+[data-bs-theme="dark"] .text-primary-blue {
+    color: #60A5FA !important;
+}
+
+[data-bs-theme="dark"] .text-secondary-green {
+    color: #4ADE80 !important;
+}
+
+[data-bs-theme="dark"] .border-bottom,
+[data-bs-theme="dark"] .border-top,
+[data-bs-theme="dark"] .border {
+    border-color: #334155 !important;
+}
+

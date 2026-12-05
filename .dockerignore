@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+.env.*
+config/env.local.php
+*.log
+uploads/complaints/*
+uploads/resolutions/*
+uploads/water_tests/*
+!uploads/.htaccess
+!uploads/.gitkeep

@@ -1,0 +1,25 @@
+# Local environment secrets and database credentials
+.env
+.env.*
+config/env.local.php
+
+# Uploaded user files (keep directory structure and .htaccess)
+uploads/complaints/*
+uploads/resolutions/*
+uploads/water_tests/*
+!uploads/.htaccess
+!uploads/.gitkeep
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+php_errors.log
+
+# IDE / OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
