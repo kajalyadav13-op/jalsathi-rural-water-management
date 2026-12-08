@@ -30,6 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (!$user || !password_verify($password, $user['password_hash'])) {
                     $errors[] = 'Invalid email or password.';
+                } elseif (APP_ENV !== 'local' && (int) ($user['is_demo'] ?? 0) === 1) {
+                    $errors[] = 'Invalid email or password.';
                 } elseif ((int) $user['is_active'] !== 1) {
                     $errors[] = 'This account is inactive. Please contact your Village Administrator.';
                 } else {

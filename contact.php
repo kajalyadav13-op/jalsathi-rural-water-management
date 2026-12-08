@@ -38,12 +38,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="card card-modern p-4 h-100">
                     <h4 class="fw-bold mb-3">Community Support Desk</h4>
                     <div class="mb-3">
-                        <div class="fw-semibold"><i class="bi bi-telephone-fill text-primary-blue me-2"></i>Toll-Free Demo Helpline</div>
-                        <p class="text-muted mb-0">1800-000-WATER (Mon–Sat, 9:00 AM – 6:00 PM)</p>
+                        <div class="fw-semibold"><i class="bi bi-telephone-fill text-primary-blue me-2"></i>Community Helpline</div>
+                        <p class="text-muted mb-0"><?= e(SUPPORT_PHONE) ?></p>
                     </div>
                     <div class="mb-3">
                         <div class="fw-semibold"><i class="bi bi-envelope-fill text-primary-blue me-2"></i>Support Email</div>
-                        <p class="text-muted mb-0">support@demo.jalsathi.local</p>
+                        <p class="text-muted mb-0"><?= e(SUPPORT_EMAIL) ?></p>
                     </div>
                     <div class="mb-3">
                         <div class="fw-semibold"><i class="bi bi-chat-dots-fill text-secondary-green me-2"></i>SMS & WhatsApp Alerts (Future Integration)</div>

@@ -12,9 +12,9 @@ Rural communities frequently experience broken handpumps, pipeline leakages, irr
 
 ## 2. Proposed Solution
 
-JalSathi provides a unified, mobile-first, multilingual web application (with PWA offline draft support) connecting three key roles:
+JalSathi provides a unified, mobile-first, multilingual web application (with Dark/Light mode and PWA offline draft support) connecting three key roles:
 - **Villagers / Citizens**: Report water issues with photos and map coordinates, receive unique tracking IDs (`JS-YYYY-XXXXXX`), monitor repair timelines, explore local water sources, and view indicative water-quality records.
-- **Village Administrators**: Filter complaints, assign field technicians, update repair status with resolution photos, manage the village water-source registry, review water tests, and export analytics.
+- **Village Administrators**: Filter complaints, assign field technicians, update repair status with resolution photos, manage the village water-source registry, review water tests, and export CSV analytics.
 - **Water Quality Testers**: Record field screening parameters (pH, turbidity, TDS, chlorine, method), upload test attachments, and submit results for administrator review.
 
 ---
@@ -22,11 +22,12 @@ JalSathi provides a unified, mobile-first, multilingual web application (with PW
 ## 3. Main Features
 
 - **Role-Based Access Control (RBAC)**: Strict session-based authentication and role isolation (`villager`, `admin`, `tester`).
-- **Complaint Management & Visual Timeline**: `PENDING` → `UNDER REVIEW` → `ASSIGNED` → `IN PROGRESS` → `RESOLVED` (plus `REJECTED` with reason).
+- **Complaint Management & Visual Timeline**: `PENDING` -> `UNDER REVIEW` -> `ASSIGNED` -> `IN PROGRESS` -> `RESOLVED` (plus `REJECTED` with reason).
 - **Interactive Water Source Map**: Leaflet.js + OpenStreetMap markers, popups, operational status filters (`Working`, `Not Working`, `Under Maintenance`).
 - **Water Quality Screening & Trends**: Chart.js pH/turbidity trend visualizations with mandatory drinking-water potability disclaimer.
 - **Multilingual UI**: Centralized translation system supporting **English**, **Hindi (हिन्दी)**, and **Marathi (मराठी)**.
-- **Low-Internet & PWA Support**: Service worker asset caching, manifest.json, online/offline indicator, and local complaint draft queueing with explicit sync status.
+- **Dark & Light Mode**: Instant theme switcher in the header with multilingual labels (`Dark Mode` / `Light Mode`, `डार्क मोड` / `लाइट मोड`) persisted in `localStorage`.
+- **Low-Internet & PWA Support**: Service worker asset caching, `manifest.json`, online/offline indicator, and local complaint draft queueing with explicit sync status.
 - **In-App Notifications**: Alerts on complaint submission, assignment, status changes, resolution, and new water-quality screenings.
 - **Security**: `password_hash()` / `password_verify()`, PDO prepared statements, CSRF tokens, `finfo` MIME-validated file uploads, XSS output escaping, and `uploads/.htaccess` script execution blocking.
 
@@ -40,6 +41,7 @@ JalSathi provides a unified, mobile-first, multilingual web application (with PW
 | Backend | PHP 8+ (PDO, Sessions, REST-style JSON endpoints) |
 | Database | MySQL 8.0+ / MariaDB 10.4+ (`jalsathi_db`) |
 | Local Server | XAMPP (Apache + MySQL + phpMyAdmin) |
+| Deployment | Docker (`php:8.2-apache`) + Cloud MySQL (or LAMP/cPanel hosting) |
 | PWA | `manifest.json`, `service-worker.js`, `offline.html`, `localStorage` queue |
 
 ---
@@ -56,18 +58,21 @@ JalSathi/
 ├── contact.php                # Help center & contact form
 ├── profile.php                # User profile & password management
 ├── setup.php                  # Local environment & DB diagnostic check
+├── start_jalsathi.bat         # Windows 1-click local server launcher
+├── Dockerfile                 # Docker setup for Render / cloud deployment
+├── .dockerignore
 ├── manifest.json              # PWA manifest
 ├── service-worker.js          # Offline caching service worker
 ├── offline.html               # Offline fallback screen
 ├── config/
 │   ├── config.php             # App constants & dynamic BASE_URL
-│   ├── database.php           # PDO connection singleton
+│   ├── database.php           # PDO connection singleton (supports DB_SSL)
 │   ├── env.example.php        # Template config (tracked in Git)
 │   └── env.local.php          # Local DB config (gitignored)
 ├── includes/
 │   ├── init.php               # Session security, CSRF, RBAC, i18n
 │   ├── helpers.php            # Upload validation, ID generators, notifications
-│   ├── header.php             # Shared navbar, language switcher, offline bar
+│   ├── header.php             # Shared navbar, language & theme toggles
 │   └── footer.php             # Shared footer & scripts
 ├── auth/
 │   ├── login.php
@@ -118,17 +123,16 @@ JalSathi/
 2. **Place the Project Folder**
    Copy this project folder into `C:\xampp\htdocs\JalSathi`.
 3. **Start Apache and MySQL**
-   Open **XAMPP Control Panel** and click **Start** next to **Apache** and **MySQL**.
+   Open **XAMPP Control Panel** and click **Start** next to **Apache** and **MySQL** (or run `start_jalsathi.bat`).
 4. **Import the Database**
-   - Open your browser and go to `http://localhost/phpmyadmin`.
-   - Click **Import** → **Choose File** → select `database/jalsathi_db.sql`.
-   - Click **Import** (this automatically creates `jalsathi_db`, all 8 tables, relationships, indexes, and DEMO DATA).
+   - Open your browser and go to `http://localhost/phpmyadmin` (or `http://localhost:8080/phpmyadmin` if Apache uses port 8080).
+   - Click **Import** -> **Choose File** -> select `database/jalsathi_db.sql`.
+   - Click **Import** (this creates `jalsathi_db`, all 8 tables, relationships, indexes, and DEMO DATA).
 5. **Configure Local Environment**
-   - `config/env.local.php` is pre-configured for default XAMPP (`127.0.0.1`, user `root`, empty password, DB `jalsathi_db`).
-   - If your MySQL has a password, edit `config/env.local.php`.
+   - Copy `config/env.example.php` to `config/env.local.php` and verify DB credentials (default XAMPP: host `127.0.0.1`, user `root`, empty password, DB `jalsathi_db`).
 6. **Verify Setup & Run**
-   - Visit `http://localhost/JalSathi/setup.php` to verify PHP extensions, upload permissions, and database tables.
-   - Visit `http://localhost/JalSathi/index.php` to start using the platform.
+   - Visit `http://localhost/JalSathi/setup.php` (or `:8080`) to verify PHP extensions, upload permissions, and database tables.
+   - Visit `http://localhost/JalSathi/index.php` (or `:8080`) to start using the platform.
 
 ---
 
@@ -148,13 +152,13 @@ All demo accounts share the local development password: **`JalSathi@123`**
 
 ---
 
-## 8. Screenshots
+## 8. Deployment on Render (Docker + Cloud MySQL)
 
-*Add screenshots of your running XAMPP prototype here before pushing to GitHub:*
-- `docs/screenshots/home.png` – Landing page & community stats
-- `docs/screenshots/villager-dashboard.png` – Villager complaint tracking
-- `docs/screenshots/admin-dashboard.png` – Admin Chart.js analytics
-- `docs/screenshots/water-sources-map.png` – Leaflet.js OpenStreetMap view
+1. Provision a MySQL database (e.g., Aiven for MySQL or TiDB Cloud) and import `database/jalsathi_db.sql`.
+2. Push this repository to GitHub (`.gitignore` automatically excludes `config/env.local.php` and user uploads).
+3. On [render.com](https://render.com), create a **New Web Service** from your GitHub repository with **Runtime: Docker**.
+4. Set environment variables: `APP_ENV=production`, `APP_DEBUG=false`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSL=true`.
+5. For additional hosting options (cPanel / LAMP), see `documentation/DEPLOYMENT.md`.
 
 ---
 
@@ -184,5 +188,3 @@ git push -u origin main
 
 Contributions for rural civic-tech improvements, translations, and accessibility are welcome via Pull Requests.
 Released under the **MIT License** for educational and social-impact community use.
-#   J a l S a t h i  
- 

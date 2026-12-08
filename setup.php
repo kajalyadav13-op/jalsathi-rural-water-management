@@ -1,4 +1,11 @@
 <?php
+require_once __DIR__ . '/includes/init.php';
+
+if (APP_ENV !== 'local' && current_role() !== 'admin') {
+    http_response_code(403);
+    exit('Setup diagnostic page is disabled in production mode.');
+}
+
 $pageTitle = 'System Setup Check';
 require_once __DIR__ . '/includes/header.php';
 
@@ -56,7 +63,7 @@ if ($pdo) {
 
                     <?php if (!$dbOk): ?>
                         <div class="alert alert-warning">
-                            <strong>Next Step:</strong> Start MySQL in XAMPP Control Panel, open <code>http://localhost/phpmyadmin</code>, create/import <code>database/jalsathi_db.sql</code>, and refresh this page.
+                            <strong>Next Step:</strong> Ensure MySQL is running and <code>database/jalsathi_db.sql</code> (or <code>database/production_schema.sql</code>) is imported, then refresh this page.
                         </div>
                     <?php else: ?>
                         <h6 class="fw-bold mb-2">Database Tables Verification</h6>

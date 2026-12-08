@@ -7,9 +7,10 @@ define('APP_NAME', 'JalSathi');
 define('APP_TAGLINE', 'Every Drop Matters, Every Village Deserves Clean Water.');
 define('APP_VERSION', '1.0.0');
 
-// Load local config if present; otherwise fall back to environment variables
+// Load local config only when not explicitly overridden to production
+$forcedEnv = getenv('APP_ENV');
 $localEnvPath = __DIR__ . '/env.local.php';
-$envConfig = file_exists($localEnvPath) ? require $localEnvPath : [];
+$envConfig = ($forcedEnv !== 'production' && file_exists($localEnvPath)) ? require $localEnvPath : [];
 
 function js_env(string $key, $default = null)
 {
@@ -41,18 +42,27 @@ define('UPLOAD_PATH', ROOT_PATH . DIRECTORY_SEPARATOR . 'uploads');
 define('MAX_UPLOAD_SIZE_BYTES', 5 * 1024 * 1024); // 5 MB
 
 // Auto-detect BASE_URL relative to DocumentRoot so it works under
-// http://localhost/JalSathi/ or http://localhost/ or any subfolder.
-$docRoot = isset($_SERVER['DOCUMENT_ROOT']) ? str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT']) ?: '') : '';
-$appRoot = str_replace('\\', '/', ROOT_PATH ?: '');
-$baseUrl = '';
-if ($docRoot !== '' && $appRoot !== '' && strpos(strtolower($appRoot), strtolower($docRoot)) === 0) {
-    $relative = trim(substr($appRoot, strlen($docRoot)), '/');
-    if ($relative !== '') {
-        $segments = array_map('rawurlencode', explode('/', $relative));
-        $baseUrl = '/' . implode('/', $segments);
+// http://localhost/JalSathi/ or http://localhost/ or root on Render.
+// Optional APP_BASE_URL env var overrides auto-detection if needed.
+$envBaseUrl = js_env('APP_BASE_URL', null);
+if ($envBaseUrl !== null) {
+    $baseUrl = rtrim((string) $envBaseUrl, '/');
+} else {
+    $docRoot = isset($_SERVER['DOCUMENT_ROOT']) ? str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT']) ?: '') : '';
+    $appRoot = str_replace('\\', '/', ROOT_PATH ?: '');
+    $baseUrl = '';
+    if ($docRoot !== '' && $appRoot !== '' && strpos(strtolower($appRoot), strtolower($docRoot)) === 0) {
+        $relative = trim(substr($appRoot, strlen($docRoot)), '/');
+        if ($relative !== '') {
+            $segments = array_map('rawurlencode', explode('/', $relative));
+            $baseUrl = '/' . implode('/', $segments);
+        }
     }
 }
 define('BASE_URL', $baseUrl);
+
+define('SUPPORT_EMAIL', (string) js_env('SUPPORT_EMAIL', APP_ENV === 'local' ? 'support@demo.jalsathi.local' : 'support@jalsathi.org'));
+define('SUPPORT_PHONE', (string) js_env('SUPPORT_PHONE', APP_ENV === 'local' ? '1800-000-WATER (Demo Helpline)' : 'Contact your local Gram Panchayat office'));
 
 // Supported languages
 define('SUPPORTED_LANGUAGES', ['en', 'hi', 'mr']);

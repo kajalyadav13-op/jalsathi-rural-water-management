@@ -86,7 +86,12 @@ if ($pdo) {
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
             <div>
                 <h2 class="fw-bold mb-1"><?= e(__('sec_impact_title')) ?></h2>
-                <p class="text-muted mb-0"><?= e(__('sec_impact_sub')) ?> <span class="badge bg-light text-dark border ms-1">Includes DEMO DATA</span></p>
+                <p class="text-muted mb-0">
+                    <?= e(__('sec_impact_sub')) ?>
+                    <?php if (APP_ENV === 'local'): ?>
+                        <span class="badge bg-light text-dark border ms-1">Includes DEMO DATA</span>
+                    <?php endif; ?>
+                </p>
             </div>
             <a href="<?= e(url('villager/track_complaint.php')) ?>" class="btn btn-sm btn-outline-primary-blue">
                 <i class="bi bi-search me-1"></i> <?= e(__('btn_track_complaint')) ?>

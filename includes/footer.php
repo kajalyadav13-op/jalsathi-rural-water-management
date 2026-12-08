@@ -39,21 +39,25 @@
             <div class="col-lg-3">
                 <h6 class="fw-semibold text-white mb-3">Support & Environment</h6>
                 <p class="small text-light-muted mb-2">
-                    <i class="bi bi-envelope me-2"></i>support@demo.jalsathi.local
+                    <i class="bi bi-envelope me-2"></i><?= e(SUPPORT_EMAIL) ?>
                 </p>
                 <p class="small text-light-muted mb-2">
-                    <i class="bi bi-telephone me-2"></i>1800-000-WATER (Demo Helpline)
+                    <i class="bi bi-telephone me-2"></i><?= e(SUPPORT_PHONE) ?>
                 </p>
+                <?php if (APP_ENV === 'local'): ?>
                 <p class="small text-light-muted mb-0">
                     <i class="bi bi-shield-check me-2"></i><a href="<?= e(url('setup.php')) ?>" class="text-info text-decoration-none">System Setup Check</a>
                 </p>
+                <?php endif; ?>
             </div>
         </div>
 
         <hr class="border-secondary my-4">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-light-muted gap-2">
             <div>&copy; <?= date('Y') ?> JalSathi Rural Water Management Platform. Built for Rural Community Impact.</div>
-            <div>Note: Sample villages, sources & accounts are clearly labeled as <strong>DEMO DATA</strong>.</div>
+            <?php if (APP_ENV === 'local'): ?>
+                <div>Note: Sample villages, sources & accounts are clearly labeled as <strong>DEMO DATA</strong>.</div>
+            <?php endif; ?>
         </div>
     </div>
 </footer>

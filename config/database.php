@@ -1,7 +1,9 @@
 <?php
 /**
  * Secure PDO MySQL Database Connection
- * Uses prepared statements and throws exceptions on failure without leaking credentials.
+ * - Reads environment variables (or config/env.local.php in local mode).
+ * - Supports either DATABASE_URL / MYSQL_URL or individual DB_* variables.
+ * - Never falls back to default root/localhost credentials in production.
  */
 
 require_once __DIR__ . '/config.php';
@@ -17,12 +19,36 @@ class Database
             return self::$instance;
         }
 
-        $host    = (string) js_env('DB_HOST', '127.0.0.1');
-        $port    = (string) js_env('DB_PORT', '3306');
-        $dbname  = (string) js_env('DB_NAME', 'jalsathi_db');
-        $user    = (string) js_env('DB_USER', 'root');
-        $pass    = (string) js_env('DB_PASS', '');
+        $isLocal = (APP_ENV === 'local');
+        $dbUrl = (string) (js_env('DATABASE_URL', '') ?: js_env('MYSQL_URL', ''));
+
+        if ($dbUrl !== '') {
+            $parsed = parse_url($dbUrl);
+            if ($parsed === false || empty($parsed['host']) || empty($parsed['path'])) {
+                self::$lastError = 'Invalid database URL configuration.';
+                error_log('[JalSathi DB Error] Invalid DATABASE_URL/MYSQL_URL format.');
+                return null;
+            }
+            $host   = (string) $parsed['host'];
+            $port   = (string) ($parsed['port'] ?? '3306');
+            $dbname = ltrim((string) $parsed['path'], '/');
+            $user   = isset($parsed['user']) ? rawurldecode($parsed['user']) : '';
+            $pass   = isset($parsed['pass']) ? rawurldecode($parsed['pass']) : '';
+        } else {
+            $host   = (string) js_env('DB_HOST', $isLocal ? '127.0.0.1' : '');
+            $port   = (string) js_env('DB_PORT', '3306');
+            $dbname = (string) js_env('DB_NAME', $isLocal ? 'jalsathi_db' : '');
+            $user   = (string) js_env('DB_USER', $isLocal ? 'root' : '');
+            $pass   = (string) js_env('DB_PASS', '');
+        }
+
         $charset = (string) js_env('DB_CHARSET', 'utf8mb4');
+
+        if ($host === '' || $dbname === '' || $user === '') {
+            self::$lastError = 'Database environment variables are not configured.';
+            error_log('[JalSathi DB Error] Missing required DB_HOST, DB_NAME, or DB_USER.');
+            return null;
+        }
 
         $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset={$charset}";
         $options = [
@@ -31,9 +57,15 @@ class Database
             PDO::ATTR_EMULATE_PREPARES   => false,
         ];
 
-        $useSsl = filter_var(js_env('DB_SSL', false), FILTER_VALIDATE_BOOLEAN);
-        if ($useSsl && defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
-            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+        $useSsl = filter_var(js_env('DB_SSL', !$isLocal), FILTER_VALIDATE_BOOLEAN);
+        if ($useSsl) {
+            $sslCa = (string) js_env('DB_SSL_CA', '');
+            if ($sslCa !== '' && file_exists($sslCa) && defined('PDO::MYSQL_ATTR_SSL_CA')) {
+                $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+            }
+            if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+            }
         }
 
         try {

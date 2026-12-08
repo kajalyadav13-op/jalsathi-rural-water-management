@@ -56,7 +56,9 @@ if ($pdo) {
             <h1 class="fw-bold mb-1">Village Water Sources</h1>
             <p class="text-muted mb-0">
                 Search local water sources, check operational status, and explore locations on OpenStreetMap.
-                <span class="badge bg-warning-subtle text-warning-emphasis border ms-1">Sample Records Labeled DEMO DATA</span>
+                <?php if (APP_ENV === 'local'): ?>
+                    <span class="badge bg-warning-subtle text-warning-emphasis border ms-1">Sample Records Labeled DEMO DATA</span>
+                <?php endif; ?>
             </p>
         </div>
         <?php if (current_role() === 'admin'): ?>
