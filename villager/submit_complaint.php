@@ -140,6 +140,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         );
 
                         $pdo->commit();
+
+                        // Mirror complaint to Supabase PostgREST if configured & user has Supabase JWT
+                        if (SupabaseClient::isConfigured() && !empty($_SESSION['supabase_access_token']) && !empty($_SESSION['supabase_user_id'])) {
+                            $sbIns = SupabaseClient::insert('complaints', [
+                                'complaint_code'   => $complaintCode,
+                                'user_id'          => $_SESSION['supabase_user_id'],
+                                'village_id'       => $form['village_id'],
+                                'water_source_id'  => $form['water_source_id'],
+                                'title'            => $form['title'],
+                                'category'         => $form['category'],
+                                'description'      => $form['description'],
+                                'village_name'     => $vRow['name'],
+                                'district'         => $districtVal,
+                                'state'            => $stateVal,
+                                'location_details' => $form['location_details'],
+                                'latitude'         => $form['latitude'],
+                                'longitude'        => $form['longitude'],
+                                'contact_details'  => $form['contact_details'],
+                                'submission_date'  => $form['submission_date'],
+                                'priority'         => $form['priority'],
+                                'status'           => 'PENDING',
+                                'photo_path'       => $photoPath,
+                            ], (string) $_SESSION['supabase_access_token']);
+                            if (!$sbIns['ok']) {
+                                error_log('[JalSathi Supabase Complaint Sync] ' . ($sbIns['error'] ?? 'Unknown error'));
+                            }
+                        }
+
                         set_flash('success', __('msg_complaint_success', ['code' => $complaintCode]));
                         redirect('villager/track_complaint.php?code=' . urlencode($complaintCode));
                     } catch (Throwable $e) {

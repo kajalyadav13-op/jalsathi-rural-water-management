@@ -7,6 +7,27 @@ define('APP_NAME', 'JalSathi');
 define('APP_TAGLINE', 'Every Drop Matters, Every Village Deserves Clean Water.');
 define('APP_VERSION', '1.0.0');
 
+// Load .env.local (for Supabase / optional environment variables) without overwriting real env vars
+$dotEnvLocalPath = __DIR__ . '/../.env.local';
+if (file_exists($dotEnvLocalPath) && is_readable($dotEnvLocalPath)) {
+    $lines = file($dotEnvLocalPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if (is_array($lines)) {
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
+                continue;
+            }
+            [$k, $v] = explode('=', $line, 2);
+            $k = trim($k);
+            $v = trim(trim($v), "\"'");
+            if ($k !== '' && getenv($k) === false) {
+                putenv("{$k}={$v}");
+                $_ENV[$k] = $v;
+            }
+        }
+    }
+}
+
 // Load local config only when not explicitly overridden to production
 $forcedEnv = getenv('APP_ENV');
 $localEnvPath = __DIR__ . '/env.local.php';

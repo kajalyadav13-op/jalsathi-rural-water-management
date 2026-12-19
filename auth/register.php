@@ -76,7 +76,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $form['preferred_language'],
                     ]);
 
-                    set_flash('success', 'Registration successful! Please log in with your credentials.');
+                    // Sync registration to Supabase Auth if configured in .env.local
+                    $sbWarning = null;
+                    if (SupabaseClient::isConfigured()) {
+                        $meta = [
+                            'full_name' => $form['full_name'],
+                            'phone' => $form['phone'],
+                            'preferred_language' => $form['preferred_language'],
+                        ];
+                        $sbRes = SupabaseClient::hasSecretKey()
+                            ? SupabaseClient::adminCreateUser($form['email'], $password, $meta, true)
+                            : SupabaseClient::signUp($form['email'], $password, $meta);
+
+                        if (!$sbRes['ok']) {
+                            $errMsg = (string) ($sbRes['error'] ?? 'Unknown error');
+                            error_log('[JalSathi Supabase SignUp] ' . $errMsg);
+                            if (stripos($errMsg, 'already') === false) {
+                                $sbWarning = 'Local account created, but Supabase Auth sync failed (' . $errMsg . '). Check Supabase email rate limit / Confirm email setting or add SUPABASE_SECRET_KEY in .env.local.';
+                            }
+                        }
+                    }
+
+                    if ($sbWarning !== null) {
+                        set_flash('warning', $sbWarning);
+                    } else {
+                        set_flash('success', 'Registration successful! Please log in with your credentials.');
+                    }
                     redirect('auth/login.php');
                 }
             }

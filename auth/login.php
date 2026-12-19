@@ -50,6 +50,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ? $user['preferred_language']
                         : DEFAULT_LANGUAGE;
 
+                    if (SupabaseClient::isConfigured() && (int) ($user['is_demo'] ?? 0) === 0) {
+                        $sbLogin = SupabaseClient::signInWithPassword($emailInput, $password);
+                        if (!$sbLogin['ok'] && SupabaseClient::hasSecretKey()) {
+                            // Backfill user into Supabase Auth if previously blocked by rate limit or created before Supabase setup
+                            $sbCreated = SupabaseClient::adminCreateUser($emailInput, $password, [
+                                'full_name' => $user['full_name'],
+                                'phone' => $user['phone'],
+                                'preferred_language' => $user['preferred_language'],
+                            ], true);
+                            if ($sbCreated['ok']) {
+                                $sbLogin = SupabaseClient::signInWithPassword($emailInput, $password);
+                            }
+                        }
+                        if ($sbLogin['ok'] && !empty($sbLogin['data']['access_token'])) {
+                            $_SESSION['supabase_access_token'] = $sbLogin['data']['access_token'];
+                            $_SESSION['supabase_user_id'] = $sbLogin['data']['user']['id'] ?? null;
+                        }
+                    }
+
                     $pdo->prepare('UPDATE users SET last_login_at = NOW() WHERE id = ?')->execute([$user['id']]);
                     set_flash('success', 'Welcome back, ' . $user['full_name'] . '!');
                     redirect(dashboard_path_for_role($user['role']));

@@ -16,6 +16,9 @@ $uploadsWritable = is_dir(UPLOAD_PATH) ? is_writable(UPLOAD_PATH) : @mkdir(UPLOA
 
 $pdo = Database::getConnection();
 $dbOk = $pdo !== null;
+$supabaseConfigured = SupabaseClient::isConfigured();
+$supabaseHealth = $supabaseConfigured ? SupabaseClient::authHealth() : ['ok' => false, 'status' => 0];
+$supabaseOk = $supabaseConfigured && ($supabaseHealth['ok'] ?? false);
 $tablesStatus = [];
 if ($pdo) {
     ensure_demo_hashes_initialized($pdo);
@@ -58,6 +61,14 @@ if ($pdo) {
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span>MySQL Database Connection (<code>jalsathi_db</code>)</span>
                             <span class="badge <?= $dbOk ? 'bg-success' : 'bg-danger' ?>"><?= $dbOk ? 'CONNECTED' : 'NOT CONNECTED' ?></span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Supabase Auth &amp; REST Connection (<code>.env.local</code>)</span>
+                            <?php if (!$supabaseConfigured): ?>
+                                <span class="badge bg-secondary">NOT CONFIGURED</span>
+                            <?php else: ?>
+                                <span class="badge <?= $supabaseOk ? 'bg-success' : 'bg-danger' ?>"><?= $supabaseOk ? 'CONNECTED' : 'UNREACHABLE' ?></span>
+                            <?php endif; ?>
                         </li>
                     </ul>
 
